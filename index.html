@@ -2209,7 +2209,10 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
     const matched = sheetNames.find(n => n.trim().toUpperCase() === target)
       || sheetNames.find(n => n.trim().toUpperCase().includes(target));
     const sh = matched ? wb.Sheets[matched] : null;
-    return sh ? XLSX.utils.sheet_to_json(sh, { header: 1, raw: true, defval: "" }) : [];
+    if (!sh) return [];
+    const opts = { header: 1, raw: true, defval: "" };
+    if (sh["!ref"]) opts.range = "A1:" + sh["!ref"].split(":").pop();
+    return XLSX.utils.sheet_to_json(sh, opts);
   };
 
   // 1. OUTLET PERFORMANCE map (by SF name uppercase)
@@ -2409,11 +2412,12 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
     });
   }
 
-  // Discover all unique TAPs dynamically
+  // Discover all unique TAPs dynamically (ignore numeric-only or invalid tokens)
+  const isValidTap = t => !!t && !/^\d+([.,]\d+)?$/.test(t) && !t.startsWith("TOTAL") && !t.startsWith("CLUSTER");
   const tapSet = new Set();
-  sfList.forEach(s => s.tap && tapSet.add(s.tap));
-  kecList.forEach(k => k.tap && tapSet.add(k.tap));
-  pjpOutlets.forEach(o => o.tap && tapSet.add(o.tap));
+  sfList.forEach(s => isValidTap(s.tap) && tapSet.add(s.tap));
+  kecList.forEach(k => isValidTap(k.tap) && tapSet.add(k.tap));
+  pjpOutlets.forEach(o => isValidTap(o.tap) && tapSet.add(o.tap));
   const taps = ["ALL", ...[...tapSet].sort()];
   taps.slice(1).forEach(t => {
     if (!tapRevMap[t]) tapRevMap[t] = { qty:0, omset:0, rev:0, leader: tapLeaders[t] || "-" };
