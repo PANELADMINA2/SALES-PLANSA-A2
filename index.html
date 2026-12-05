@@ -91,6 +91,19 @@
       color: var(--foreground);
       background: var(--secondary);
     }
+    .mode-btn[data-active="true"] {
+      color: var(--primary-foreground);
+      background: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+    }
+    .mode-btn[data-active="false"] {
+      color: var(--muted-foreground);
+      background: transparent;
+    }
+    .mode-btn[data-active="false"]:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--card) 75%, transparent);
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -113,6 +126,26 @@
 
     <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <!-- Top Product Switcher: SA vs PV -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Produk:</span>
+          <div id="mode-switcher" class="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--secondary)] border border-[var(--border)]" role="tablist" aria-label="Pilih Sales Plan SA atau PV">
+            <button id="mode-btn-SA" data-mode="SA" type="button" role="tab" aria-selected="true" class="mode-btn inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg transition cursor-pointer" data-active="true">
+              <span id="mode-dot-SA" class="w-2 h-2 rounded-full" style="background: var(--success);"></span>
+              <span>Sales Plan SA</span>
+            </button>
+            <button id="mode-btn-PV" data-mode="PV" type="button" role="tab" aria-selected="false" class="mode-btn inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg transition cursor-pointer" data-active="false">
+              <span id="mode-dot-PV" class="w-2 h-2 rounded-full" style="background: var(--warning);"></span>
+              <span>Sales Plan PV</span>
+            </button>
+          </div>
+        </div>
+        <div id="mode-file-hint" class="text-xs text-[var(--muted-foreground)] truncate max-w-full">
+          Target Drive: <code class="text-[var(--foreground)]">Sales Plan SA</code> &middot; Folder BEKASI BARU
+        </div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
@@ -136,7 +169,7 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
             Filter
           </button>
-          <button id="btn-drive-sync" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="Sinkronkan file Excel terbaru dari folder Google Drive BEKASI BARU">
+          <button id="btn-drive-sync" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="Sinkronkan file Excel SA / PV terbaru dari folder Google Drive BEKASI BARU">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
             <span id="btn-drive-label">Sync Drive</span>
           </button>
@@ -212,26 +245,34 @@
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-xl text-xs">
       <div class="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
         <div>
-          <h2 class="text-base font-semibold">Auto-Sync Google Drive — Folder BEKASI BARU</h2>
-          <p class="text-[var(--muted-foreground)] mt-0.5">Cukup upload file <code>.xlsx</code> baru ke folder Google Drive, dashboard otomatis mengambil file terbaru.</p>
+          <h2 class="text-base font-semibold">Auto-Sync Google Drive — Folder BEKASI BARU (SA &amp; PV)</h2>
+          <p class="text-[var(--muted-foreground)] mt-0.5">Upload file <code>Sales Plan SA</code> maupun <code>Sales Plan PV Garut</code> ke folder Google Drive yang sama — dashboard memilih otomatis sesuai tab produk <strong>SA / PV</strong>.</p>
         </div>
         <button id="drive-modal-close" type="button" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]">Tutup</button>
       </div>
 
-      <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1">
+      <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5">
         <div class="font-semibold">Folder Target Terhubung</div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-mono text-[var(--muted-foreground)]">ID: 1nE9FB3VIGKuNMwGh5D0QVKHfMbEejxqS</span>
           <a href="https://drive.google.com/drive/u/0/folders/1nE9FB3VIGKuNMwGh5D0QVKHfMbEejxqS" target="_blank" rel="noopener" class="font-medium text-[var(--link)] underline">Buka Folder BEKASI BARU &rarr;</a>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px]">
+          <div class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <span class="font-semibold text-[var(--primary)]">SA:</span> <span id="drive-cat-sa" class="text-[var(--muted-foreground)]">Menunggu cek koneksi...</span>
+          </div>
+          <div class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <span class="font-semibold text-[var(--primary)]">PV:</span> <span id="drive-cat-pv" class="text-[var(--muted-foreground)]">Menunggu cek koneksi...</span>
+          </div>
+        </div>
       </div>
 
       <div class="space-y-2">
-        <label class="block font-semibold">URL Endpoint Sync (Google Apps Script Web App URL atau <code>/api/drive-sync</code> di Vercel)</label>
+        <label class="block font-semibold">URL Endpoint Sync (Google Apps Script v3 Web App URL atau <code>/api/drive-sync</code> di Vercel)</label>
         <input id="drive-endpoint-input" type="url" placeholder="https://script.google.com/macros/s/.../exec  atau  /api/drive-sync" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono focus:outline-none" />
         <label class="inline-flex items-center gap-2 cursor-pointer select-none pt-1">
           <input id="drive-autosync-check" type="checkbox" class="accent-[var(--primary)] w-3.5 h-3.5" />
-          <span>Otomatis tarik data terbaru dari Google Drive setiap kali halaman dibuka</span>
+          <span>Otomatis tarik data terbaru dari Google Drive setiap kali halaman dibuka &amp; cek update tiap 60 detik</span>
         </label>
       </div>
 
@@ -239,7 +280,7 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
         <button id="btn-upload-local" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:opacity-90 font-medium">
-          Upload .xlsx Lokal
+          Upload .xlsx Lokal (SA / PV)
         </button>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-drive-test" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Test Koneksi</button>
@@ -254,13 +295,34 @@
 
 <script>
 /* ============================================================================
-   GOOGLE DRIVE AUTO-SYNC CONFIGURATION (FOLDER: BEKASI BARU)
+   GOOGLE DRIVE AUTO-SYNC CONFIGURATION (FOLDER: BEKASI BARU — SA & PV)
    ============================================================================ */
 const DRIVE_FOLDER_ID = "1nE9FB3VIGKuNMwGh5D0QVKHfMbEejxqS";
 const DRIVE_FOLDER_URL = "https://drive.google.com/drive/u/0/folders/1nE9FB3VIGKuNMwGh5D0QVKHfMbEejxqS";
 // Jika ingin auto-sync untuk SEMUA user tanpa setting di browser masing-masing,
-// tempel Web App URL dari google-apps-script/Code.gs atau "/api/drive-sync" (Vercel) di bawah ini:
+// tempel Web App URL dari google-apps-script/Code.gs v3 atau "/api/drive-sync" (Vercel) di bawah ini:
 const DEFAULT_DRIVE_ENDPOINT = "";
+
+const MODE_CONFIG = {
+  SA: {
+    code: "SA",
+    title: "Sales Plan SA",
+    match: "Sales Plan SA",
+    defaultFile: "SALES_PLAN_SA_V2.xlsx",
+    brandLabels: { ALL: "SA ALL", SIMP: "SA SIMPATI", BYU: "SA BYU" }
+  },
+  PV: {
+    code: "PV",
+    title: "Sales Plan PV",
+    match: "Sales Plan PV Garut",
+    defaultFile: "Sales Plan PV Garut.xlsx",
+    brandLabels: { ALL: "PV ALL", SIMP: "PV SIMPATI", BYU: "PV BYU" }
+  }
+};
+
+const DATASETS = { SA: null, PV: null };
+const VERSION_KEYS = { SA: "", PV: "" };
+const DRIVE_CATALOG = { SA: null, PV: null };
 
 let META = {
   cluster: "Cluster Garut",
@@ -439,6 +501,9 @@ let TAPS = ["ALL","BUNGBULANG","CIKAJANG","LIMBANGAN","PAHLAWAN","PAMEUNGPEUK"];
    APP STATE
    ============================================================================ */
 const state = {
+  mode: "SA", // SA | PV
+  modeLoading: false,
+  modeError: "",
   tab: "overview",
   tap: "ALL",
   brand: "ALL", // ALL | SIMP | BYU
@@ -511,12 +576,129 @@ function toast(msg) {
   const el = document.getElementById("toast-msg");
   el.textContent = msg;
   el.style.opacity = "1";
-  setTimeout(() => { el.style.opacity = "0"; }, 3000);
+  setTimeout(() => { el.style.opacity = "0"; }, 3500);
 }
 
 /* ============================================================================
-   UI CHROME & FILTER INITIALIZATION
+   UI CHROME, MODE SWITCHER (SA / PV) & FILTER INITIALIZATION
    ============================================================================ */
+function snapshotCurrentDataset() {
+  return {
+    meta: { ...META },
+    sfList: SF_RAW,
+    kecList: KEC_DATA,
+    whList: WAREHOUSES,
+    dailyList: DAILY_NOTA,
+    paketList: PAKET_MIX,
+    tapRevMap: TAP_NOTA_REV,
+    pjpOutlets: PJP_OUTLETS,
+    taps: TAPS
+  };
+}
+
+function updateCatalogUI() {
+  ["SA", "PV"].forEach(m => {
+    const dot = document.getElementById("mode-dot-" + m);
+    if (dot) {
+      const ds = DATASETS[m];
+      const hasLive = !!(ds && ds.meta && ds.meta.lastUpdated);
+      const hasCat = !!DRIVE_CATALOG[m];
+      dot.style.background = hasLive ? "var(--success)" : (ds || hasCat ? "var(--chart-2)" : "var(--warning)");
+    }
+    const catEl = document.getElementById("drive-cat-" + m.toLowerCase());
+    if (catEl) {
+      const c = DRIVE_CATALOG[m];
+      if (c && c.fileName) {
+        catEl.textContent = `${c.fileName} (${new Date(c.lastUpdated).toLocaleDateString("id-ID")})`;
+        catEl.style.color = "var(--success)";
+      } else if (DATASETS[m] && DATASETS[m].meta) {
+        catEl.textContent = DATASETS[m].meta.sourceFile;
+        catEl.style.color = "var(--muted-foreground)";
+      } else {
+        catEl.textContent = m === "PV" ? "Belum terdeteksi (upload 'Sales Plan PV Garut')" : "Default lokal";
+        catEl.style.color = "var(--muted-foreground)";
+      }
+    }
+  });
+}
+
+function updateModeUI() {
+  const cfg = MODE_CONFIG[state.mode] || MODE_CONFIG.SA;
+  document.querySelectorAll("#mode-switcher button[data-mode]").forEach(btn => {
+    const active = btn.dataset.mode === state.mode;
+    btn.dataset.active = active ? "true" : "false";
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll("#brand-filter-group button[data-brand]").forEach(btn => {
+    const b = btn.dataset.brand;
+    if (cfg.brandLabels[b]) btn.textContent = cfg.brandLabels[b];
+  });
+  const hint = document.getElementById("mode-file-hint");
+  if (hint) {
+    const cat = DRIVE_CATALOG[state.mode];
+    const targetName = (cat && cat.fileName) || (DATASETS[state.mode]?.meta?.sourceFile) || cfg.match;
+    hint.innerHTML = `Target Drive: <code class="text-[var(--foreground)]">${targetName}</code> &middot; Folder BEKASI BARU`;
+  }
+  updateCatalogUI();
+}
+
+function loadEmptyModeView(mode) {
+  const cfg = MODE_CONFIG[mode] || MODE_CONFIG.PV;
+  META = {
+    cluster: "Cluster Garut",
+    leader: "-",
+    period: "Menunggu Sync Drive",
+    planDist: 1,
+    sourceFile: cfg.defaultFile,
+    lastUpdated: "",
+    clusterAct: 0,
+    clusterTgt: 0,
+    clusterH1: 0,
+    remainingDays: 27
+  };
+  SF_RAW = [];
+  KEC_DATA = [];
+  WAREHOUSES = [];
+  DAILY_NOTA = [];
+  PAKET_MIX = [];
+  TAP_NOTA_REV = {};
+  PJP_OUTLETS = [];
+  TAPS = ["ALL"];
+  state.tap = "ALL";
+  state.pjpSf = "ALL";
+  state.pjpKec = "ALL";
+  state.pjpDay = "ALL";
+  state.pjpPage = 1;
+  renderTapButtons();
+  updateHeaderMeta();
+  render();
+}
+
+function switchMode(newMode) {
+  const mode = (newMode === "PV") ? "PV" : "SA";
+  if (state.mode === mode && DATASETS[mode]) return;
+  state.mode = mode;
+  state.modeError = "";
+  localStorage.setItem("sales_plan_active_mode", mode);
+  updateModeUI();
+
+  if (DATASETS[mode]) {
+    state.modeLoading = false;
+    applyParsedDataset(DATASETS[mode], mode);
+    toast(`Menampilkan ${MODE_CONFIG[mode].title} (${DATASETS[mode].meta.sourceFile})`);
+    return;
+  }
+
+  // Dataset belum dimuat di memori: kosongkan tampilan agar tidak tercampur data mode lain, lalu tarik dari Drive jika terhubung
+  loadEmptyModeView(mode);
+  const ep = getDriveEndpoint();
+  if (ep) {
+    state.modeLoading = true;
+    render();
+    syncFromGoogleDrive(true, mode);
+  }
+}
+
 function renderTapButtons() {
   const tapGroup = document.getElementById("tap-filter-group");
   tapGroup.innerHTML = TAPS.map(t => `
@@ -527,34 +709,57 @@ function renderTapButtons() {
 }
 
 function updateHeaderMeta() {
+  const cfg = MODE_CONFIG[state.mode] || MODE_CONFIG.SA;
   const sfCnt = SF_RAW.filter(r => r.role === "SF").length;
   const dsCnt = SF_RAW.filter(r => r.role === "DS").length;
   const tapCnt = Math.max(0, TAPS.length - 1);
-  document.title = `Sales Plan SA — ${META.cluster}`;
-  document.getElementById("hdr-title").textContent = `Sales Plan SA — ${META.cluster}`;
+  document.title = `${cfg.title} — ${META.cluster}`;
+  document.getElementById("hdr-title").textContent = `${cfg.title} — ${META.cluster}`;
   document.getElementById("hdr-period").textContent = META.period;
   document.getElementById("hdr-sub").innerHTML = `Leader: <strong class="text-[var(--foreground)] font-medium">${META.leader}</strong> &middot; Plan Distribusi Hari ke-${META.planDist} &middot; ${tapCnt} TAP &middot; ${sfCnt} SF + ${dsCnt} DS &middot; ${fmt(PJP_OUTLETS.length)} Outlet PJP &middot; ${KEC_DATA.length} Kecamatan`;
   document.getElementById("tab-stso-btn").textContent = `3. Radar ST vs SO (${KEC_DATA.length} Kec)`;
   document.getElementById("tab-pjp-btn").textContent = `5. Tracking PJP & Detail Outlet (${fmt(PJP_OUTLETS.length)})`;
   const badge = document.getElementById("sync-status-badge");
   const hasEndpoint = !!getDriveEndpoint();
-  if (META.lastUpdated) {
+  badge.onclick = null;
+  if (state.modeLoading) {
+    badge.className = "text-xs px-2 py-0.5 rounded-md badge-info font-medium";
+    badge.textContent = `Menarik ${cfg.title} dari Drive...`;
+  } else if (META.lastUpdated) {
     badge.className = "text-xs px-2 py-0.5 rounded-md badge-ok font-medium";
-    badge.textContent = `Live Drive: ${META.sourceFile}`;
-  } else if (!hasEndpoint && META.sourceFile === "SALES_PLAN_SA_V2.xlsx") {
+    badge.textContent = `Live Drive (${state.mode}): ${META.sourceFile}`;
+  } else if (!DATASETS[state.mode]) {
+    badge.className = "text-xs px-2 py-0.5 rounded-md badge-warn font-medium cursor-pointer";
+    badge.textContent = `Data ${state.mode} Belum Dimuat (Klik Sync)`;
+    badge.onclick = openDriveModal;
+  } else if (!hasEndpoint && META.sourceFile === cfg.defaultFile) {
     badge.className = "text-xs px-2 py-0.5 rounded-md badge-warn font-medium cursor-pointer";
     badge.textContent = "Drive Belum Dihubungkan (Klik Sync)";
     badge.onclick = openDriveModal;
   } else {
     badge.className = "text-xs px-2 py-0.5 rounded-md badge-info font-medium";
-    badge.textContent = META.sourceFile === "SALES_PLAN_SA_V2.xlsx" ? "Default Data" : `File Lokal: ${META.sourceFile}`;
+    badge.textContent = META.sourceFile === cfg.defaultFile ? `Default Data (${state.mode})` : `File Lokal (${state.mode}): ${META.sourceFile}`;
   }
-  document.getElementById("footer-source").innerHTML = `Sumber data: <code>${META.sourceFile}</code>${META.lastUpdated ? ` (Update: ${META.lastUpdated})` : ""} &middot; Folder Sync: <a href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener" class="text-[var(--link)] underline">BEKASI BARU (Google Drive)</a>`;
+  document.getElementById("footer-source").innerHTML = `Mode: <strong>${cfg.title}</strong> &middot; Sumber data: <code>${META.sourceFile}</code>${META.lastUpdated ? ` (Update: ${META.lastUpdated})` : ""} &middot; Folder Sync: <a href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener" class="text-[var(--link)] underline">BEKASI BARU (Google Drive)</a>`;
+  updateModeUI();
 }
 
 function initChrome() {
+  // Simpan dataset default SA ke cache agar pindah SA <-> PV instan
+  DATASETS.SA = snapshotCurrentDataset();
+
+  // Cek parameter URL ?mode=PV atau mode terakhir tersimpan
+  const urlMode = new URLSearchParams(window.location.search).get("mode");
+  const initMode = (urlMode && urlMode.toUpperCase() === "PV") ? "PV" : "SA";
+
   renderTapButtons();
   updateHeaderMeta();
+
+  document.getElementById("mode-switcher").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-mode]");
+    if (!btn) return;
+    switchMode(btn.dataset.mode);
+  });
 
   const tapGroup = document.getElementById("tap-filter-group");
   tapGroup.addEventListener("click", e => {
@@ -592,7 +797,7 @@ function initChrome() {
   document.getElementById("btn-drive-sync").addEventListener("click", () => {
     const ep = getDriveEndpoint();
     if (!ep) openDriveModal();
-    else syncFromGoogleDrive(false);
+    else syncFromGoogleDrive(false, state.mode);
   });
   document.getElementById("btn-drive-settings").addEventListener("click", openDriveModal);
   document.getElementById("drive-modal-close").addEventListener("click", closeDriveModal);
@@ -605,7 +810,7 @@ function initChrome() {
   });
   document.getElementById("btn-drive-save-sync").addEventListener("click", () => {
     saveDriveConfig();
-    syncFromGoogleDrive(false);
+    syncFromGoogleDrive(false, state.mode);
   });
   document.getElementById("btn-upload-local").addEventListener("click", () => {
     document.getElementById("local-xlsx-input").click();
@@ -631,12 +836,16 @@ function initChrome() {
 
   document.getElementById("btn-export-csv").addEventListener("click", exportActionCSV);
 
-  // Auto-sync on load + background check every 60s for new Drive uploads
-  const ep = getDriveEndpoint();
-  const autoSync = localStorage.getItem("sales_plan_drive_autosync") !== "0";
-  if (ep && autoSync) {
-    syncFromGoogleDrive(true);
-    startDriveAutoPoll();
+  if (initMode === "PV") {
+    switchMode("PV");
+  } else {
+    // Auto-sync on load + background check every 60s for new Drive uploads
+    const ep = getDriveEndpoint();
+    const autoSync = localStorage.getItem("sales_plan_drive_autosync") !== "0";
+    if (ep && autoSync) {
+      syncFromGoogleDrive(true, "SA");
+      startDriveAutoPoll();
+    }
   }
 }
 
@@ -924,8 +1133,8 @@ function renderOverview() {
       <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-semibold">Komposisi Paket SKU (RAW NOTA Des 1–3)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Total ${fmt(paketTotalQty)} pcs &middot; SA BYU 3GB &amp; SA SIMP 3GB menyumbang 60% volume</p>
+            <h2 class="text-sm font-semibold">Komposisi Paket SKU (${state.mode} &middot; RAW NOTA)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Total ${fmt(paketTotalQty)} pcs${paketFiltered.length ? ` &middot; Top SKU: ${paketFiltered.slice(0,2).map(x => `${x.name} (${paketTotalQty ? fmtDec(x.qty/paketTotalQty*100,0) : 0}%)`).join(" &amp; ")}` : ""}</p>
           </div>
         </div>
         <div class="space-y-2.5">
@@ -1607,7 +1816,7 @@ function renderPJP() {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
         <div>
           <h2 class="text-sm font-semibold">Detail Seluruh Outlet — Sheet <code>TRACKING PJP</code></h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Filter berdasarkan <strong>Hari PJP</strong>, <strong>Nama Sales</strong>, Kecamatan, Status, atau klik baris outlet untuk rincian lengkap SA ALL / SIMPATI / BYU</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Filter berdasarkan <strong>Hari PJP</strong>, <strong>Nama Sales</strong>, Kecamatan, Status, atau klik baris outlet untuk rincian lengkap ${state.mode} ALL / SIMPATI / BYU</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           ${(state.pjpDay !== "ALL" || state.pjpSf !== "ALL" || state.pjpKec !== "ALL" || state.pjpStatus !== "ALL" || state.pjpSearch) ? `
@@ -1658,7 +1867,7 @@ function renderPJP() {
             <option value="ACTIVE" ${state.pjpStatus==="ACTIVE"?"selected":""}>Aktif (Actual &gt; 0)</option>
             <option value="ZERO" ${state.pjpStatus==="ZERO"?"selected":""}>Zero-Sales (Actual = 0)</option>
             <option value="CHURN" ${state.pjpStatus==="CHURN"?"selected":""}>Churn Risk (N-1 &gt; 0, N = 0)</option>
-            <option value="PROG" ${state.pjpStatus==="PROG"?"selected":""}>Program SA Taker</option>
+            <option value="PROG" ${state.pjpStatus==="PROG"?"selected":""}>Program ${state.mode} Taker</option>
           </select>
         </div>
 
@@ -1825,19 +2034,20 @@ function openOutletModal(id) {
   document.getElementById("modal-sf-role").textContent = `PJP ${o.day}`;
   document.getElementById("modal-sf-tap").textContent = `ID Digipos: ${o.id} • Kec. ${o.kec} • TAP ${o.tap}`;
 
+  const mCode = state.mode;
   const rows = [
-    ["SA ALL", o.tgtAll, o.actAll, o.n1All],
-    ["SA SIMPATI", o.tgtSimp, o.actSimp, o.n1Simp],
-    ["SA BYU", o.tgtByu, o.actByu, o.n1Byu]
+    [`${mCode} ALL`, o.tgtAll, o.actAll, o.n1All],
+    [`${mCode} SIMPATI`, o.tgtSimp, o.actSimp, o.n1Simp],
+    [`${mCode} BYU`, o.tgtByu, o.actByu, o.n1Byu]
   ];
 
   const recs = [];
   if (o.actAll === 0 && o.n1All > 0) recs.push(`Prioritas Churn Recovery: outlet belanja ${o.n1All} pcs pada MTD bulan lalu namun masih 0 bulan ini — jadwalkan kunjungan ${o.sf} pada hari ${o.day}.`);
-  else if (o.actAll === 0) recs.push(`Outlet belum aktif MTD (Target ${fmt(o.tgtAll)} pcs): pastikan kunjungan rutin hari ${o.day} dengan penawaran paket fast-moving SA SIMP 3GB/5GB & SA BYU 3GB.`);
-  if (o.actSimp > 0 && o.actByu === 0) recs.push(`Peluang Cross-Sell SA BYU: outlet sudah aktif di SIMPATI (${o.actSimp} pcs) namun masih 0 di BYU (Target ${fmtDec(o.tgtByu,1)} pcs).`);
-  if (o.actByu > 0 && o.actSimp === 0) recs.push(`Peluang Cross-Sell SA SIMPATI: outlet aktif di BYU (${o.actByu} pcs) namun masih 0 di SIMPATI (Target ${fmtDec(o.tgtSimp,1)} pcs).`);
-  if (o.prog === 0 && o.tgtAll >= 12) recs.push("Belum terdaftar Program Belanja SA: tawarkan skema Tier 1 saat kunjungan berikutnya.");
-  if (!recs.length) recs.push("Outlet aktif & produktif. Jaga ketersediaan stok perdana dan dorong naik tier Program SA.");
+  else if (o.actAll === 0) recs.push(`Outlet belum aktif MTD (Target ${fmt(o.tgtAll)} pcs): pastikan kunjungan rutin hari ${o.day} dengan penawaran paket fast-moving ${mCode} SIMPATI & ${mCode} BYU.`);
+  if (o.actSimp > 0 && o.actByu === 0) recs.push(`Peluang Cross-Sell ${mCode} BYU: outlet sudah aktif di SIMPATI (${o.actSimp} pcs) namun masih 0 di BYU (Target ${fmtDec(o.tgtByu,1)} pcs).`);
+  if (o.actByu > 0 && o.actSimp === 0) recs.push(`Peluang Cross-Sell ${mCode} SIMPATI: outlet aktif di BYU (${o.actByu} pcs) namun masih 0 di SIMPATI (Target ${fmtDec(o.tgtSimp,1)} pcs).`);
+  if (o.prog === 0 && o.tgtAll >= 12) recs.push(`Belum terdaftar Program Belanja ${mCode}: tawarkan skema Tier 1 saat kunjungan berikutnya.`);
+  if (!recs.length) recs.push(`Outlet aktif & produktif. Jaga ketersediaan stok ${mCode} dan dorong naik tier Program ${mCode}.`);
 
   document.getElementById("modal-sf-body").innerHTML = `
     <div class="grid grid-cols-2 gap-2">
@@ -1846,7 +2056,7 @@ function openOutletModal(id) {
         <div class="font-semibold mt-0.5">${o.sf}</div>
       </div>
       <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
-        <div class="text-[var(--muted-foreground)]">Status Program Belanja SA</div>
+        <div class="text-[var(--muted-foreground)]">Status Program Belanja ${mCode}</div>
         <div class="font-semibold mt-0.5">${o.prog ? "Peserta Program (Flag = 1)" : "Belum Taker (Flag = 0)"}</div>
       </div>
     </div>
@@ -1913,10 +2123,10 @@ function exportPjpCSV() {
   const sfTag = state.pjpSf === "ALL" ? "AllSF" : state.pjpSf.replace(/[^a-zA-Z0-9]+/g, "_");
   const dayTag = state.pjpDay === "ALL" ? "AllDay" : state.pjpDay;
   a.href = url;
-  a.download = `Tracking_PJP_${sfTag}_${dayTag}.csv`;
+  a.download = `Tracking_PJP_${state.mode}_${sfTag}_${dayTag}.csv`;
   a.click();
   URL.revokeObjectURL(url);
-  toast(`${fmt(rows.length)} outlet PJP berhasil diexport ke CSV!`);
+  toast(`${fmt(rows.length)} outlet PJP (${state.mode}) berhasil diexport ke CSV!`);
 }
 
 /* ============================================================================
@@ -1925,6 +2135,7 @@ function exportPjpCSV() {
 function openSfModal(name) {
   const r = SF_RAW.find(x => x.name === name);
   if (!r) return;
+  const mCode = state.mode;
   const stk = getStockStatus(r);
   document.getElementById("modal-sf-name").textContent = r.name;
   document.getElementById("modal-sf-role").textContent = r.role === "SF" ? "Retail SF" : "Direct Sales";
@@ -1939,23 +2150,23 @@ function openSfModal(name) {
   if (stk.recSimp !== "AMAN") rec.push(`Tambah stok SIMPATI minimal ${Math.ceil(Math.abs(stk.gapSimp))} pcs dari WH ${r.tap}.`);
   if (stk.recByu !== "AMAN") rec.push(`Tambah stok BYU minimal ${Math.ceil(Math.abs(stk.gapByu))} pcs (prioritas tinggi).`);
   if (r.role === "SF" && r.pjp > 0 && (r.oa / r.pjp) < 0.35) rec.push(`Rasio Outlet Active rendah (${fmtDec(r.oa/r.pjp*100,1)}%): fokus kunjungan ke ${r.pjp - r.oa} outlet zero-sales sesuai hari PJP.`);
-  if (r.role === "SF" && r.pOa === 0) rec.push("Belum ada taker Program Belanja SA: tawarkan minimal Tier 1 pada 5 outlet potensial minggu ini.");
-  if (!rec.length) rec.push("Performa on-track & stok aman. Pertahankan konversi ST ke SO serta upsell Tier Program SA.");
+  if (r.role === "SF" && r.pOa === 0) rec.push(`Belum ada taker Program Belanja ${mCode}: tawarkan minimal Tier 1 pada 5 outlet potensial minggu ini.`);
+  if (!rec.length) rec.push(`Performa on-track & stok aman. Pertahankan konversi ST ke SO serta upsell Tier Program ${mCode}.`);
 
   document.getElementById("modal-sf-body").innerHTML = `
     <div class="grid grid-cols-3 gap-2">
       <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
-        <div class="text-[var(--muted-foreground)]">SA ALL</div>
+        <div class="text-[var(--muted-foreground)]">${mCode} ALL</div>
         <div class="text-base font-bold tabular-nums">${r.actAll} / ${r.tgtAll}</div>
         <div class="font-medium">${fmtPct(achAll)}</div>
       </div>
       <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
-        <div class="text-[var(--muted-foreground)]">SA SIMPATI</div>
+        <div class="text-[var(--muted-foreground)]">${mCode} SIMPATI</div>
         <div class="text-base font-bold tabular-nums">${r.actSimp} / ${fmt(r.tgtSimp)}</div>
         <div class="font-medium">${fmtPct(achS)}</div>
       </div>
       <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
-        <div class="text-[var(--muted-foreground)]">SA BYU</div>
+        <div class="text-[var(--muted-foreground)]">${mCode} BYU</div>
         <div class="text-base font-bold tabular-nums">${r.actByu} / ${fmt(r.tgtByu)}</div>
         <div class="font-medium">${fmtPct(achB)}</div>
       </div>
@@ -1968,14 +2179,14 @@ function openSfModal(name) {
         <div class="flex justify-between"><span>BYU:</span><span class="tabular-nums font-medium">${stk.ohByu} vs ${fmtDec(stk.tgtByu,1)} (${stk.recByu})</span></div>
       </div>
       <div class="p-3 rounded-lg border border-[var(--border)] space-y-1">
-        <div class="font-semibold">Outlet &amp; Program SA</div>
+        <div class="font-semibold">Outlet &amp; Program ${mCode}</div>
         <div class="flex justify-between"><span>Outlet Active:</span><span class="tabular-nums font-medium">${r.oa} / ${r.pjp} (N-1: ${r.oaN1})</span></div>
         <div class="flex justify-between"><span>Program Taker:</span><span class="tabular-nums font-medium">${r.pOa} OA (${r.pQty} pcs)</span></div>
       </div>
     </div>
 
     <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
-      <div class="font-semibold text-[var(--primary)]">Rekomendasi Tindak Lanjut Hari ke-4</div>
+      <div class="font-semibold text-[var(--primary)]">Rekomendasi Tindak Lanjut Hari ke-${META.planDist}</div>
       <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
         ${rec.map(x => `<li>${x}</li>`).join("")}
       </ul>
@@ -2027,10 +2238,10 @@ function exportActionCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "Action_Plan_Sales_SA_Garut_Day4.csv";
+  a.download = `Action_Plan_Sales_${state.mode}_Garut_Day${META.planDist}.csv`;
   a.click();
   URL.revokeObjectURL(url);
-  toast("Action Plan CSV berhasil diunduh!");
+  toast(`Action Plan CSV (${state.mode}) berhasil diunduh!`);
 }
 
 /* ============================================================================
@@ -2046,6 +2257,7 @@ function openDriveModal() {
   document.getElementById("drive-autosync-check").checked = localStorage.getItem("sales_plan_drive_autosync") !== "0";
   const log = document.getElementById("drive-sync-log");
   log.classList.add("hidden");
+  updateCatalogUI();
   const modal = document.getElementById("drive-modal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -2071,7 +2283,6 @@ function setDriveLog(msg, isErr = false) {
   log.style.color = isErr ? "var(--error)" : "var(--success)";
 }
 
-let lastSyncedVersionKey = "";
 let drivePollTimer = null;
 
 function buildNoCacheUrl(endpoint, extraParams = "") {
@@ -2079,9 +2290,25 @@ function buildNoCacheUrl(endpoint, extraParams = "") {
   return endpoint + sep + (extraParams ? extraParams + "&" : "") + "_t=" + Date.now();
 }
 
+function detectModeFromFileName(name, fallbackMode) {
+  const up = String(name || "").toUpperCase();
+  if (/(^|[\s_\-\.\(\[])PV([\s_\-\.\)\]]|$)/.test(up) || up.includes("SALES PLAN PV")) return "PV";
+  if (/(^|[\s_\-\.\(\[])SA([\s_\-\.\)\]]|$)/.test(up) || up.includes("SALES PLAN SA")) return "SA";
+  return fallbackMode || state.mode;
+}
+
+function applyCatalogFromResponse(data) {
+  if (data && data.catalog) {
+    if (data.catalog.SA) DRIVE_CATALOG.SA = data.catalog.SA;
+    if (data.catalog.PV) DRIVE_CATALOG.PV = data.catalog.PV;
+    updateCatalogUI();
+    updateModeUI();
+  }
+}
+
 async function fetchDriveJson(url) {
   if (url.includes("drive.google.com/drive")) {
-    throw new Error("URL yang dimasukkan adalah link folder Google Drive, bukan URL Web App Google Apps Script (/exec). Deploy Code.gs di script.google.com lalu tempel URL berakhiran /exec.");
+    throw new Error("URL yang dimasukkan adalah link folder Google Drive, bukan URL Web App Google Apps Script (/exec). Deploy Code.gs v3 di script.google.com lalu tempel URL berakhiran /exec.");
   }
   const resp = await fetch(url, { redirect: "follow", cache: "no-store" });
   const text = await resp.text();
@@ -2101,12 +2328,18 @@ async function testDriveConnection() {
     setDriveLog("Masukkan URL Endpoint Google Apps Script (/exec) atau /api/drive-sync terlebih dahulu.", true);
     return;
   }
-  setDriveLog("Menguji koneksi ke Google Drive (Folder BEKASI BARU)...");
+  setDriveLog("Menguji koneksi ke Google Drive (Folder BEKASI BARU) untuk SA & PV...");
   try {
-    const data = await fetchDriveJson(buildNoCacheUrl(endpoint, "meta=1"));
+    const data = await fetchDriveJson(buildNoCacheUrl(endpoint, `meta=1&category=${state.mode}`));
     if (!data.ok) throw new Error(data.error || "Endpoint mengembalikan ok=false");
-    const listTxt = (data.availableFiles || []).slice(0, 5).map((f, i) => `${i+1}. ${f.name} (${new Date(f.lastUpdated).toLocaleString("id-ID")})`).join(" | ");
-    setDriveLog(`Koneksi OK! Folder: ${data.folderName || "BEKASI BARU"} • File terbaru terpilih: "${data.fileName}" (${new Date(data.lastUpdated).toLocaleString("id-ID")}).${listTxt ? " Terdeteksi: " + listTxt : ""}`, false);
+    applyCatalogFromResponse(data);
+    if (data.scriptVersion !== 3) {
+      setDriveLog(`Koneksi tersambung, namun Google Apps Script Anda masih versi lama (v2). Update Code.gs ke v3 dan buat New Version agar dapat menarik file Sales Plan SA & Sales Plan PV Garut secara terpisah.`, true);
+      return;
+    }
+    const saTxt = data.catalog?.SA ? `SA: "${data.catalog.SA.fileName}"` : "SA: belum ada";
+    const pvTxt = data.catalog?.PV ? `PV: "${data.catalog.PV.fileName}"` : "PV: belum ada";
+    setDriveLog(`Koneksi OK (Script v3)! Folder: ${data.folderName || "BEKASI BARU"} • ${saTxt} | ${pvTxt}.`, false);
   } catch (err) {
     setDriveLog("Test Gagal: " + (err && err.message ? err.message : String(err)), true);
   }
@@ -2118,54 +2351,93 @@ function startDriveAutoPoll() {
     const ep = getDriveEndpoint();
     if (!ep || localStorage.getItem("sales_plan_drive_autosync") === "0") return;
     try {
-      const meta = await fetchDriveJson(buildNoCacheUrl(ep, "meta=1"));
-      if (meta.ok && meta.fileId) {
+      const meta = await fetchDriveJson(buildNoCacheUrl(ep, `meta=1&category=${state.mode}`));
+      if (!meta.ok) return;
+      applyCatalogFromResponse(meta);
+      if (meta.catalog) {
+        ["SA", "PV"].forEach(m => {
+          const item = meta.catalog[m];
+          if (!item || !item.fileId) return;
+          const key = `${item.fileId}_${item.effectiveMs || item.lastUpdated}`;
+          if (VERSION_KEYS[m] && key !== VERSION_KEYS[m]) {
+            if (state.mode === m) syncFromGoogleDrive(true, m);
+            else DATASETS[m] = null; // Invalidate cached inactive mode so next click pulls fresh file
+          }
+        });
+      } else if (meta.fileId) {
         const key = `${meta.fileId}_${meta.effectiveMs || meta.lastUpdated}`;
-        if (lastSyncedVersionKey && key !== lastSyncedVersionKey) {
-          syncFromGoogleDrive(true);
+        if (VERSION_KEYS[state.mode] && key !== VERSION_KEYS[state.mode]) {
+          syncFromGoogleDrive(true, state.mode);
         }
       }
     } catch (_) {}
   }, 60000);
 }
 
-async function syncFromGoogleDrive(silent = false) {
+async function syncFromGoogleDrive(silent = false, targetMode = state.mode) {
+  const mode = (targetMode === "PV") ? "PV" : "SA";
+  const cfg = MODE_CONFIG[mode];
   const endpoint = getDriveEndpoint();
   if (!endpoint) {
+    state.modeLoading = false;
     if (!silent) openDriveModal();
+    else render();
     return;
   }
   const btnLbl = document.getElementById("btn-drive-label");
-  btnLbl.textContent = "Syncing...";
-  if (!silent) setDriveLog("Menarik file Excel terbaru dari Google Drive (Folder BEKASI BARU)...");
+  btnLbl.textContent = `Sync ${mode}...`;
+  if (state.mode === mode) {
+    state.modeLoading = true;
+    state.modeError = "";
+    updateHeaderMeta();
+  }
+  if (!silent) setDriveLog(`Menarik file ${cfg.title} (${cfg.match}) dari Folder BEKASI BARU...`);
   try {
-    const data = await fetchDriveJson(buildNoCacheUrl(endpoint));
+    const params = `category=${encodeURIComponent(mode)}&match=${encodeURIComponent(cfg.match)}`;
+    const data = await fetchDriveJson(buildNoCacheUrl(endpoint, params));
+    applyCatalogFromResponse(data);
     if (!data.ok || !data.base64) {
-      throw new Error(data.error || "Respons endpoint tidak berisi data file Excel.");
+      throw new Error(data.error || `File ${cfg.title} tidak ditemukan di Google Drive.`);
+    }
+    if (mode === "PV" && data.scriptVersion !== 3 && detectModeFromFileName(data.fileName, "SA") !== "PV") {
+      throw new Error(`Google Apps Script masih versi lama (mengembalikan "${data.fileName}", bukan file PV). Update Code.gs ke v3 di script.google.com lalu Deploy -> Manage deployments -> Edit -> New version -> Deploy.`);
     }
     if (typeof XLSX === "undefined") {
       throw new Error("Library SheetJS (XLSX) belum termuat. Periksa koneksi internet.");
     }
     const wb = XLSX.read(data.base64, { type: "base64" });
     const parsed = parseSalesPlanWorkbook(wb, {
-      fileName: data.fileName || "GoogleDrive.xlsx",
+      fileName: data.fileName || cfg.defaultFile,
       lastUpdated: data.lastUpdated ? new Date(data.lastUpdated).toLocaleString("id-ID") : new Date().toLocaleString("id-ID")
-    });
-    lastSyncedVersionKey = `${data.fileId || data.fileName}_${data.effectiveMs || data.lastUpdated}`;
-    applyParsedDataset(parsed);
+    }, mode);
+    DATASETS[mode] = parsed;
+    VERSION_KEYS[mode] = `${data.fileId || data.fileName}_${data.effectiveMs || data.lastUpdated}`;
+    if (state.mode === mode) {
+      state.modeLoading = false;
+      state.modeError = "";
+      applyParsedDataset(parsed, mode);
+    } else {
+      updateCatalogUI();
+    }
     startDriveAutoPoll();
     btnLbl.textContent = "Sync Drive";
     if (!silent) {
-      setDriveLog(`Berhasil sinkronisasi "${data.fileName}" (${fmt(parsed.pjpOutlets.length)} outlet PJP, ${parsed.sfList.length} sales, ${parsed.kecList.length} kecamatan).`, false);
+      setDriveLog(`Berhasil sinkronisasi ${cfg.title}: "${data.fileName}" (${fmt(parsed.pjpOutlets.length)} outlet PJP, ${parsed.sfList.length} sales, ${parsed.kecList.length} kecamatan).`, false);
       closeDriveModal();
     }
-    toast(`Data diperbarui dari Drive: ${data.fileName}`);
+    toast(`${cfg.title} diperbarui dari Drive: ${data.fileName}`);
   } catch (err) {
     btnLbl.textContent = "Sync Drive";
-    const msg = "Gagal Sync Google Drive: " + (err && err.message ? err.message : String(err));
+    const msg = `Gagal Sync ${cfg.title}: ` + (err && err.message ? err.message : String(err));
+    if (state.mode === mode) {
+      state.modeLoading = false;
+      state.modeError = msg;
+      updateHeaderMeta();
+      render();
+    }
     const badge = document.getElementById("sync-status-badge");
     badge.className = "text-xs px-2 py-0.5 rounded-md badge-err font-medium cursor-pointer";
-    badge.textContent = "Sync Gagal (Klik Detail)";
+    badge.textContent = `Sync ${mode} Gagal (Klik Detail)`;
     badge.onclick = () => { openDriveModal(); setDriveLog(msg, true); };
     if (!silent) setDriveLog(msg, true);
     toast(msg);
@@ -2180,14 +2452,19 @@ function handleLocalExcelUpload(file) {
   const reader = new FileReader();
   reader.onload = e => {
     try {
+      const targetMode = detectModeFromFileName(file.name, state.mode);
       const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
       const parsed = parseSalesPlanWorkbook(wb, {
         fileName: file.name,
         lastUpdated: ""
-      });
-      applyParsedDataset(parsed);
+      }, targetMode);
+      DATASETS[targetMode] = parsed;
+      state.mode = targetMode;
+      state.modeLoading = false;
+      state.modeError = "";
+      applyParsedDataset(parsed, targetMode);
       closeDriveModal();
-      toast(`File lokal "${file.name}" berhasil dimuat (${fmt(parsed.pjpOutlets.length)} outlet PJP)!`);
+      toast(`File lokal ${MODE_CONFIG[targetMode].title} "${file.name}" berhasil dimuat (${fmt(parsed.pjpOutlets.length)} outlet PJP)!`);
     } catch (err) {
       setDriveLog("Gagal membaca file Excel: " + (err && err.message ? err.message : String(err)), true);
     }
@@ -2195,7 +2472,8 @@ function handleLocalExcelUpload(file) {
   reader.readAsArrayBuffer(file);
 }
 
-function parseSalesPlanWorkbook(wb, sourceInfo) {
+function parseSalesPlanWorkbook(wb, sourceInfo, mode = state.mode) {
+  const cfg = MODE_CONFIG[mode] || MODE_CONFIG.SA;
   const num = v => {
     if (v === null || v === undefined || v === "") return 0;
     if (typeof v === "number") return isFinite(v) ? v : 0;
@@ -2204,10 +2482,21 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   };
   const str = v => (v === null || v === undefined ? "" : String(v).trim());
   const sheetNames = wb.SheetNames || Object.keys(wb.Sheets || {});
-  const getRows = name => {
-    const target = name.trim().toUpperCase();
-    const matched = sheetNames.find(n => n.trim().toUpperCase() === target)
-      || sheetNames.find(n => n.trim().toUpperCase().includes(target));
+  const getRowsAny = candidates => {
+    const list = Array.isArray(candidates) ? candidates : [candidates];
+    let matched = null;
+    for (const c of list) {
+      const target = c.trim().toUpperCase();
+      matched = sheetNames.find(n => n.trim().toUpperCase() === target);
+      if (matched) break;
+    }
+    if (!matched) {
+      for (const c of list) {
+        const target = c.trim().toUpperCase();
+        matched = sheetNames.find(n => n.trim().toUpperCase().includes(target));
+        if (matched) break;
+      }
+    }
     const sh = matched ? wb.Sheets[matched] : null;
     if (!sh) return [];
     const opts = { header: 1, raw: true, defval: "" };
@@ -2216,7 +2505,7 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   };
 
   // 1. OUTLET PERFORMANCE map (by SF name uppercase)
-  const outRows = getRows("OUTLET PERFORMANCE");
+  const outRows = getRowsAny(["OUTLET PERFORMANCE", "PERF OUTLET"]);
   const outMap = {};
   for (let i = 6; i < outRows.length; i++) {
     const r = outRows[i];
@@ -2228,8 +2517,8 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
     };
   }
 
-  // 2. PROGRAM SA map
-  const progRows = getRows("PROGRAM SA");
+  // 2. PROGRAM SA / PROGRAM PV map
+  const progRows = getRowsAny([`PROGRAM ${cfg.code}`, "PROGRAM SA", "PROGRAM PV", "PROGRAM"]);
   const progMap = {};
   for (let i = 5; i < progRows.length; i++) {
     const r = progRows[i];
@@ -2242,7 +2531,7 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   }
 
   // 3. STOCK SF map
-  const stkRows = getRows("STOCK SF");
+  const stkRows = getRowsAny(["STOCK SF", "STOK SF"]);
   const stkMap = {};
   for (let i = 4; i < stkRows.length; i++) {
     const r = stkRows[i];
@@ -2252,14 +2541,14 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   }
 
   // 4. SF PERFORMANCE (Retail SF + Direct Sales + Cluster Summary)
-  const sfSheet = getRows("SF PERFORMANCE");
+  const sfSheet = getRowsAny(["SF PERFORMANCE", "PERFORMANCE SF", "PERF SF"]);
   const startDay = Math.round(num(sfSheet[1]?.[2])) || 1;
   const endDay = Math.round(num(sfSheet[2]?.[2])) || 3;
   const planDist = Math.round(num(sfSheet[3]?.[2])) || (endDay + 1);
   let section = 0; // 1 = SF, 2 = DS, 3 = Leaders/Cluster
   const sfList = [];
   const tapLeaders = {};
-  let clusterName = "Sales Plan SA", clusterAct = 0, clusterTgt = 0, clusterH1 = 0;
+  let clusterName = "Cluster Garut", clusterAct = 0, clusterTgt = 0, clusterH1 = 0;
 
   for (let i = 4; i < sfSheet.length; i++) {
     const r = sfSheet[i];
@@ -2297,14 +2586,13 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   }
 
   // 5. ST TO SO (42+ Kecamatan & Cluster Leader)
-  const stSheet = getRows("ST TO SO");
+  const stSheet = getRowsAny(["ST TO SO", "ST VS SO", "ST-SO"]);
   const leaderName = str(stSheet[6]?.[1]) || "-";
   if (str(stSheet[6]?.[2])) clusterName = str(stSheet[6]?.[2]);
   const kecList = [];
   let blockRows = [];
   const flushBlock = () => {
     if (!blockRows.length) return;
-    // If last row's PJP equals sum of previous rows in block (and >1 row), last row is the TAP Leader subtotal
     if (blockRows.length > 1) {
       const last = blockRows[blockRows.length - 1];
       const prevSum = blockRows.slice(0, -1).reduce((a, x) => a + x.pjp, 0);
@@ -2331,7 +2619,7 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   flushBlock();
 
   // 6. RAW NOTA -> DAILY_NOTA, PAKET_MIX, TAP_NOTA_REV
-  const notaRows = getRows("RAW NOTA");
+  const notaRows = getRowsAny(["RAW NOTA", "NOTA"]);
   const dailyMap = {}, dailyN1Map = {}, paketMap = {}, tapRevMap = {};
   if (notaRows.length > 1) {
     const hdr = notaRows[0].map(h => str(h).toUpperCase());
@@ -2376,7 +2664,7 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   const paketList = Object.values(paketMap).sort((a,b) => b.qty - a.qty);
 
   // 7. RAW STOCK -> WAREHOUSES
-  const stockRaw = getRows("RAW STOCK");
+  const stockRaw = getRowsAny(["RAW STOCK", "STOCK RAW"]);
   const whMap = {};
   for (let i = 1; i < stockRaw.length; i++) {
     const r = stockRaw[i];
@@ -2393,7 +2681,7 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   const whList = Object.values(whMap).sort((a,b) => (b.simp + b.byu) - (a.simp + a.byu));
 
   // 8. TRACKING PJP -> ALL OUTLETS
-  const pjpRows = getRows("TRACKING PJP");
+  const pjpRows = getRowsAny(["TRACKING PJP", "PJP"]);
   const pjpOutlets = [];
   for (let i = 2; i < pjpRows.length; i++) {
     const r = pjpRows[i];
@@ -2444,21 +2732,21 @@ function parseSalesPlanWorkbook(wb, sourceInfo) {
   };
 }
 
-function applyParsedDataset(ds) {
+function applyParsedDataset(ds, mode = state.mode) {
   if (!ds.sfList.length && !ds.pjpOutlets.length) {
-    throw new Error("Format sheet tidak dikenali. Pastikan file mengikuti template SALES_PLAN_SA.");
+    throw new Error(`Format sheet ${MODE_CONFIG[mode]?.title || mode} tidak dikenali. Pastikan file mengikuti template Sales Plan.`);
   }
   META = ds.meta;
   SF_RAW = ds.sfList;
   KEC_DATA = ds.kecList;
   WAREHOUSES = ds.whList;
-  if (ds.dailyList.length) DAILY_NOTA = ds.dailyList;
-  if (ds.paketList.length) PAKET_MIX = ds.paketList;
-  TAP_NOTA_REV = ds.tapRevMap;
-  PJP_OUTLETS = ds.pjpOutlets;
-  TAPS = ds.taps;
+  DAILY_NOTA = ds.dailyList || [];
+  PAKET_MIX = ds.paketList || [];
+  TAP_NOTA_REV = ds.tapRevMap || {};
+  PJP_OUTLETS = ds.pjpOutlets || [];
+  TAPS = ds.taps || ["ALL"];
 
-  // Reset filters safely for new cluster
+  // Reset filters safely for switched dataset
   state.tap = "ALL";
   state.pjpSf = "ALL";
   state.pjpKec = "ALL";
@@ -2469,11 +2757,48 @@ function applyParsedDataset(ds) {
   render();
 }
 
+function renderModePlaceholder() {
+  const cfg = MODE_CONFIG[state.mode] || MODE_CONFIG.PV;
+  const hasEndpoint = !!getDriveEndpoint();
+  return `
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 sm:p-8 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full ${state.modeError ? "badge-err" : "badge-info"} mx-auto">
+        <svg class="w-6 h-6 ${state.modeLoading ? "animate-spin" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
+        </svg>
+      </div>
+      <div class="space-y-1 max-w-xl mx-auto">
+        <h2 class="text-base sm:text-lg font-semibold">${state.modeLoading ? `Menarik ${cfg.title} dari Google Drive...` : `Data ${cfg.title} Belum Dimuat`}</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Target file: <code class="text-[var(--foreground)] font-medium">${cfg.match}</code> di folder Google Drive
+          <a href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener" class="text-[var(--link)] underline">BEKASI BARU</a>.
+        </p>
+        ${state.modeError ? `<p class="text-xs px-3 py-2 rounded-lg badge-err mt-2 text-left">${state.modeError}</p>` : ""}
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button onclick="${hasEndpoint ? `syncFromGoogleDrive(false, '${state.mode}')` : `openDriveModal()`}" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          ${hasEndpoint ? `Tarik ${cfg.title} dari Drive` : `Hubungkan Google Drive`}
+        </button>
+        <button onclick="document.getElementById('local-xlsx-input').click()" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          Upload File ${cfg.title} (.xlsx) Lokal
+        </button>
+        <button onclick="switchMode('SA')" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition cursor-pointer">
+          Kembali ke Sales Plan SA
+        </button>
+      </div>
+    </section>
+  `;
+}
+
 /* ============================================================================
    MAIN RENDER LOOP
    ============================================================================ */
 function render() {
   const main = document.getElementById("main-view");
+  if (!DATASETS[state.mode]) {
+    main.innerHTML = renderModePlaceholder();
+    return;
+  }
   if (state.tab === "overview") main.innerHTML = renderOverview();
   else if (state.tab === "sf") main.innerHTML = renderSF();
   else if (state.tab === "stso") main.innerHTML = renderStSo();
